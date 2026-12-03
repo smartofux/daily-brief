@@ -1,0 +1,113 @@
+{
+  "owner": "Ekene Joseph",
+  "date": "2026-12-03",
+  "generatedAt": "2026-12-03T06:04:00+01:00",
+  "status": "ok",
+  "caption": "Two calls this afternoon, the morning is yours. Start with the invoice, it's the one costing you money.",
+  "itemCount": 87,
+  "sources": [
+    "Gmail",
+    "Google Calendar",
+    "Notion",
+    "Figma"
+  ],
+  "failedSources": [],
+  "hero": [],
+  "push": {
+    "title": "Draft follow-ups for your two open proposals",
+    "body": "Northwind Studio hasn't replied to your Nov 26 proposal or your Dec 1 nudge, and Lumen Labs went quiet after asking for a timeline. I can draft a short, specific note for each from your own emails, citing the portfolio pieces you already sent.",
+    "drafts": [
+      {
+        "label": "Northwind Studio",
+        "to": [
+          "hello@northwind.example"
+        ],
+        "subject": "Re: Website rebuild proposal",
+        "body": "Hi Sam,\n\nJust checking whether the proposal from last week works for your timeline. Happy to adjust the scope if the launch date moved.\n\nBest,\nEkene"
+      },
+      {
+        "label": "Lumen Labs",
+        "to": [
+          "team@lumen.example"
+        ],
+        "subject": "Timeline for the Webflow migration",
+        "body": "Hi Priya,\n\nFollowing up on your question about timing: I can start on the 15th and have the first pages live within two weeks.\n\nBest,\nEkene"
+      }
+    ]
+  },
+  "todos": [
+    {
+      "id": "t1",
+      "title": "Chase invoice INV-0142 with Northwind",
+      "body": "The €1,200 invoice was due Nov 26 with no reply. Earlier invoices were paid within a week, so this one is now 7 days late.",
+      "source": "Gmail",
+      "url": "https://mail.google.com/"
+    },
+    {
+      "id": "t2",
+      "title": "Answer the comment on the pricing page frame",
+      "body": "Dami asked on Dec 1 whether the annual plan should show the monthly price. The comment is still unresolved.",
+      "source": "Figma",
+      "url": "https://www.figma.com/"
+    },
+    {
+      "id": "t3",
+      "title": "Prep for the 3pm discovery call",
+      "body": "The call with Lumen Labs has no agenda yet. Their brief in Notion lists three goals; pick the one to open with.",
+      "source": "Google Calendar",
+      "url": "https://calendar.google.com/"
+    }
+  ],
+  "updates": [
+    {
+      "id": "u1",
+      "title": "Three new leads came in through the contact form",
+      "tag": "Leads",
+      "body": "Two ask about Webflow builds and one about a brand refresh. None has had a reply yet.",
+      "source": "Gmail",
+      "url": "https://mail.google.com/"
+    },
+    {
+      "id": "u2",
+      "title": "The course outline doc was edited overnight",
+      "tag": "Course",
+      "body": "Lesson 3 was split into two parts and a new quiz section was added at the end.",
+      "source": "Notion",
+      "url": "https://www.notion.so/"
+    }
+  ],
+  "apps": [
+    {
+      "name": "Gmail",
+      "connected": true
+    },
+    {
+      "name": "Google Calendar",
+      "connected": true
+    },
+    {
+      "name": "Google Drive",
+      "connected": true
+    },
+    {
+      "name": "Notion",
+      "connected": true
+    },
+    {
+      "name": "Figma",
+      "connected": true
+    },
+    {
+      "name": "Slack",
+      "connected": false
+    },
+    {
+      "name": "GitHub",
+      "connected": false
+    },
+    {
+      "name": "Unsplash",
+      "connected": false
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Daily Brief</title>
+<meta name="description" content="Your morning, sorted from the apps you already use.">
+<meta name="theme-color" content="#08080a">
+<link rel="artifact-thumbnail" href="brand/og-image.png">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<meta property="og:title" content="Your Daily Brief">
+<meta property="og:description" content="Your morning, sorted from the apps you already use.">
+<meta property="og:image" content="brand/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&family=Inter:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* smartofux daily brief. Matches the Figma file "Daily brief", page "smartofux redesign".
+   IDEA: the page is being built in a designer, so the nav and hero carry blue selection outlines and tabs.
+   TYPE: Newsreader titles, Inter text, Courier Prime photo credit. COLOUR: black stage, #1E5BFF blue, #2FA8FF cyan.
+   SHAPE: sharp hero and push card, 4px items and toasts, 6px apps panel, pill buttons and chips. */
+:root{color-scheme:dark;--bg:#08080a;--surface:#121216;--raised:#1a1a20;--line:#24242c;--line2:#34343e;--ink:#f2f2f4;--ink2:#a3a3ad;--ink3:#6c6c76;--blue:#1e5bff;--blue2:#0a3cff;--cyan:#2fa8ff;--ok:#3ccf8e;--bad:#ff6b6b;--warn:#ffbe50;
+ --serif:Newsreader,Georgia,serif;--sans:Inter,ui-sans-serif,system-ui,sans-serif;--mono:"Courier Prime",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.8 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+/* layout grid behind everything: 12 columns of 1px lines, plus two row lines */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),rgba(255,255,255,.05) calc(100%/12 - 1px) calc(100%/12))}
+.rowline{position:relative;z-index:0;height:1px;background:rgba(255,255,255,.05);margin:0 calc(50% - 50vw)}
+main,header,footer{position:relative;z-index:1}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap>.in{position:relative}
+/* selection outline (decorative): blue frame, four square handles, a tab on top */
+.sel{position:absolute;inset:0;border:2px solid var(--blue);pointer-events:none;z-index:4}
+.sel i{position:absolute;width:12px;height:12px;background:var(--bg);border:2px solid var(--blue)}
+.sel i:nth-child(1){left:-7px;top:-7px}.sel i:nth-child(2){right:-7px;top:-7px}.sel i:nth-child(3){left:-7px;bottom:-7px}.sel i:nth-child(4){right:-7px;bottom:-7px}
+.sel b{position:absolute;left:-2px;bottom:100%;background:var(--blue);color:#fff;font:500 15px/19px var(--sans);padding:6px 14px;border-radius:4px 4px 0 0}
+/* nav */
+.nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px;padding:0 20px;margin-top:52px}
+.me{display:flex;align-items:center;gap:12px;font:600 19px/1 var(--sans);text-decoration:none;letter-spacing:-.01em}
+.mark{width:40px;height:40px;color:#fff;flex:none}
+.when{display:flex;gap:14px;color:var(--ink2);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.when b{color:var(--ink);font-weight:500}
+/* hero */
+.herowrap{position:relative;margin-top:44px}
+.hero{position:relative;overflow:hidden;height:520px;background:radial-gradient(60% 70% at 50% 45%,rgba(30,91,255,.45),transparent 70%),#050507;border:1px solid rgba(47,168,255,.35);box-shadow:0 0 60px -10px rgba(30,91,255,.4)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.hero img.on{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.1) 0%,rgba(8,8,10,.2) 45%,rgba(8,8,10,.85) 100%)}
+.spark{position:absolute;left:50%;top:90px;width:3px;height:250px;background:linear-gradient(var(--cyan),var(--blue));border-radius:3px;box-shadow:0 0 24px 4px rgba(47,168,255,.6);transform:translateX(-50%)}
+.hero.has-img .spark{display:none}
+.wchip{position:absolute;right:16px;top:16px;z-index:5;background:var(--blue);color:#fff;font:500 12px/17px var(--sans);padding:5px 10px;border-radius:6px}
+.htxt{position:absolute;z-index:2;left:48px;right:48px;bottom:27px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:rgba(8,8,10,.6);border:1px solid rgba(255,255,255,.16);font-size:13px;line-height:19px;color:var(--ink)}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+h1{margin:20px 0 0;font:600 clamp(48px,7vw,84px)/1.1 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+h1 span{display:inline-block;background:var(--blue);padding:0 .16em;border-radius:6px;font-style:italic;margin-left:.1em}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-top:12px;color:var(--ink2);font-size:13px;line-height:20px}
+.cap small{font:12px/16px var(--mono);color:var(--ink3)}
+.cap small a{color:inherit}
+/* banners */
+.banner{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-top:24px;padding:10px 10px 10px 18px;border-radius:4px;border:1px solid rgba(47,168,255,.5);background:rgba(47,168,255,.07);font-size:15px;line-height:1.6}
+.banner.warn{border-color:rgba(255,190,80,.5);background:rgba(255,190,80,.07)}
+/* sections: tag left, content right */
+.sec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;margin-top:64px}
+.sec.first{margin-top:48px}
+.tag{align-self:start;justify-self:start;position:relative;background:var(--blue);color:var(--ink);font:500 15px/19px var(--sans);padding:6px 14px}
+.tag::after{content:"";position:absolute;left:0;top:100%;width:2px;height:28px;background:var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);padding:24px 26px}
+.push{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h3{margin:0 0 6px;font:600 17px/1.5 var(--sans);letter-spacing:-.005em}
+p{margin:0}
+.body{color:var(--ink2);font-size:15.5px;line-height:1.8;max-width:66ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line2);background:transparent;font:500 15px/1 var(--sans);white-space:nowrap;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--raised)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 24px -6px rgba(30,91,255,.55)}
+.btn.pri:hover{background:#3a70ff}
+.btn:disabled{cursor:default}.btn.pri:disabled{background:var(--blue)}
+.btn.ok{background:transparent;border-color:var(--line2);box-shadow:none;color:var(--ink)}
+.lnk{display:inline-flex;align-items:center;text-decoration:none;background:none;border:0;color:var(--cyan);font:500 15px var(--sans);padding:6px 10px;min-height:44px;white-space:nowrap}
+/* to-dos */
+.list{display:grid;gap:6px}
+.todo{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:16px 18px 16px 8px;border-radius:4px;border:1px solid transparent;transition:opacity .3s}
+.todo:first-child{background:var(--surface);border-color:var(--line)}
+.todo.done{opacity:.5}.todo.done h3{text-decoration:line-through;text-decoration-color:var(--ink3)}
+.ck{width:44px;height:44px;margin:-11px -11px 0;border:0;background:none;display:grid;place-items:center;padding:0}
+.ck span{width:22px;height:22px;border-radius:4px;border:1.5px solid var(--line2);display:grid;place-items:center;transition:.2s}
+.ck:hover span{border-color:var(--cyan)}
+.done .ck span{background:var(--blue);border-color:var(--blue)}
+.ck svg{width:12px;height:12px;opacity:0}.done .ck svg{opacity:1}
+.ck .spin{color:var(--cyan)}
+.todo.saving .ck span{border:0}
+.src{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;line-height:20px;color:var(--ink3);text-decoration:none}
+.src:hover{color:var(--cyan)}
+.badge{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;background:var(--raised);border:1px solid var(--line2);font:600 11px var(--sans);color:var(--ink)}
+/* updates */
+.upd{padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.upd:last-child{border:0;margin:0;padding-bottom:0}
+.upd h3 em{font:500 13px/1 var(--sans);color:var(--cyan);margin-left:8px;padding:3px 8px;border-radius:999px;background:rgba(47,168,255,.1);white-space:nowrap;vertical-align:2px}
+/* apps */
+.apps{position:relative;display:grid;grid-template-columns:120px minmax(0,1fr);gap:40px;align-items:center;margin-top:72px;padding:32px;border-radius:6px;background:linear-gradient(135deg,rgba(30,91,255,.14),transparent 60%),var(--surface)}
+.apps .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:4px;background:none;color:var(--ink3);font-size:20px}
+.apps .x:hover{background:var(--raised);color:var(--ink)}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-content:center;text-align:center;background:var(--blue);box-shadow:0 0 48px -8px rgba(30,91,255,.6);font:600 34px/1 var(--serif);color:#fff}
+.ring small{display:block;font:500 12px var(--sans);margin-top:6px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.app{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);font-size:14px;text-decoration:none;white-space:nowrap}
+.app.on::after{content:"✓";color:var(--ok);font-size:12px}
+.app.off{border-style:dashed;color:var(--ink2)}
+.app.off::after{content:"+";color:var(--cyan)}
+.app.off:hover{border-style:solid;border-color:var(--cyan);color:var(--ink)}
+.showapps{display:block;margin:28px auto 0}
+/* footer */
+footer{margin-top:96px;padding:40px 0 56px;text-align:center}
+.made{font:400 clamp(19px,2.2vw,23px)/1.55 var(--serif);color:var(--ink2);max-width:720px;margin:0 auto;text-wrap:balance}
+.made b{color:var(--ink);font-weight:600}
+.sign{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:var(--ink3);font-size:13px}
+.sign .mark{width:20px;height:20px;color:var(--ink2)}
+.site{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px;padding:0 4px}.site:hover{color:var(--ink)}.site:hover .mark{color:var(--ink)}
+/* loading, empty, error */
+.sk{background:linear-gradient(90deg,var(--raised),#23232a,var(--raised));background-size:200% 100%;animation:sh 1.4s infinite linear;border-radius:4px;height:14px;margin:12px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.panel{text-align:center;padding:56px 24px;border-radius:4px;margin-top:48px}
+.panel h2{font:600 clamp(26px,4vw,34px)/1.2 var(--serif);margin:0 0 12px}
+.panel .body{margin:0 auto 24px}
+.panel .row{justify-content:center}
+code{font:14px var(--mono);background:var(--raised);padding:2px 8px;border-radius:4px;color:var(--cyan);overflow-wrap:anywhere}
+.wait{display:inline-flex;align-items:center;gap:10px;margin-top:18px;color:var(--ink2);font-size:14px}
+/* toast + dialog */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);display:flex;align-items:center;gap:20px;padding:6px 8px 6px 18px;border-radius:4px;background:var(--raised);border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .3s ease;z-index:20;max-width:calc(100vw - 32px);font-size:15px;min-height:54px}
+.toast.show{transform:translate(-50%,0)}
+.toast.err{border-color:rgba(255,107,107,.7)}
+.dlg{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.6);z-index:30;padding:16px}
+.dlg.show{display:grid}
+.dlg .card{max-width:440px;width:100%;background:var(--raised);border-color:var(--line2);border-radius:4px;padding:24px;box-shadow:0 30px 60px rgba(0,0,0,.55);max-height:calc(100vh - 32px);overflow:auto}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.draft{margin-top:14px;padding:14px;border-radius:4px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--ink2)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rot .8s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.demo{font-size:13px;color:var(--ink3);text-align:center;margin-top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:760px){
+ .nav{margin-top:40px;height:56px;padding:0 12px}
+ .me{font-size:15px;gap:8px}.mark{width:28px;height:28px}
+ .when span{display:none}
+ .herowrap{margin-top:40px}
+ .hero{height:auto;aspect-ratio:358/440}
+ .htxt{left:20px;right:20px;bottom:20px}
+ h1{font-size:44px;margin-top:14px}
+ h1 span{margin:4px 0 0}
+ .cap{flex-direction:column;gap:2px}
+ .sec{grid-template-columns:minmax(0,1fr);gap:20px;margin-top:48px}
+ .tag::after{display:none}
+ .push{grid-template-columns:minmax(0,1fr)}
+ .push .btn{justify-self:start}
+ .card{padding:20px}
+ .apps{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px}
+ .ring{width:84px;height:84px;font-size:26px}
+ .banner{flex-direction:column;align-items:flex-start;padding:14px 14px 14px 18px}
+ .panel{padding:36px 20px}
+ .sel b{font-size:13px;padding:4px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.getapp{margin:0 auto 28px;display:flex}
+/* inside the installed app: the top strip drags the window */
+.inapp .nav{app-region:drag;-webkit-app-region:drag}
+.inapp .nav a,.inapp .nav button{app-region:no-drag;-webkit-app-region:no-drag}
+.inapp header{padding-top:8px}
+</style>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
+</head>
+<body>
+<header class="wrap">
+  <div class="nav">
+    <a class="me" href="#" aria-label="Home"><svg class="mark" viewBox="0 0 21.5 20.5" aria-hidden="true"><use href="#s"/></svg><span id="who">Ekene Joseph</span></a>
+    <div class="when"><span id="d"></span><b id="t"></b></div>
+    <div class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Navbar</b></div>
+  </div>
+</header>
+<div class="rowline" aria-hidden="true"></div>
+<main class="wrap" id="app" aria-live="polite" aria-busy="true">
+  <div class="herowrap"><div class="hero"><div class="spark"></div></div></div>
+  <div class="sec first"><div class="sk" style="width:140px;height:31px"></div><div><div class="sk" style="width:60%"></div><div class="sk" style="width:90%"></div><div class="sk" style="width:80%"></div></div></div>
+  <div class="sec"><div class="sk" style="width:110px;height:31px"></div><div><div class="sk" style="width:70%"></div><div class="sk" style="width:85%"></div><div class="sk" style="width:50%"></div></div></div>
+  <p class="sr">Loading your brief</p>
+</main>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><span id="tact"></span></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh"><div class="card"><h3 id="dh"></h3><div id="db" class="body"></div><div class="row" id="dr"></div></div></div>
+<footer class="wrap">
+  <button class="btn getapp" id="getapp" hidden></button>
+  <div class="rowline" aria-hidden="true" style="margin-bottom:40px"></div>
+  <p class="made" id="made">Made for you by <b>Claude</b> from your connected apps.</p>
+  <div class="sign">With love from <a class="site" href="https://www.smartofux.com" target="_blank" rel="noopener"><svg class="mark" viewBox="0 0 21.5 20.5" aria-hidden="true"><use href="#s"/></svg>smartofux</a></div>
+  <p class="demo" hidden>Sample brief for preview. Your real one is written each morning.</p>
+</footer>
+<script type="application/json" id="sample">{"date": "2026-12-03", "generatedAt": "2026-12-03T06:04:00+01:00", "status": "ok", "caption": "Two calls this afternoon, the morning is yours. Start with the invoice, it's the one costing you money.", "itemCount": 87, "sources": ["Gmail", "Google Calendar", "Notion", "Figma"], "failedSources": [], "hero": [], "push": {"title": "Draft follow-ups for your two open proposals", "body": "Northwind Studio hasn't replied to your Nov 26 proposal or your Dec 1 nudge, and Lumen Labs went quiet after asking for a timeline. I can draft a short, specific note for each from your own emails, citing the portfolio pieces you already sent.", "drafts": [{"label": "Northwind Studio", "to": ["hello@northwind.example"], "subject": "Re: Website rebuild proposal", "body": "Hi Sam,\n\nJust checking whether the proposal from last week works for your timeline. Happy to adjust the scope if the launch date moved.\n\nBest,\nEkene"}, {"label": "Lumen Labs", "to": ["team@lumen.example"], "subject": "Timeline for the Webflow migration", "body": "Hi Priya,\n\nFollowing up on your question about timing: I can start on the 15th and have the first pages live within two weeks.\n\nBest,\nEkene"}]}, "todos": [{"id": "t1", "title": "Chase invoice INV-0142 with Northwind", "body": "The \u20ac1,200 invoice was due Nov 26 with no reply. Earlier invoices were paid within a week, so this one is now 7 days late.", "source": "Gmail", "url": "https://mail.google.com/"}, {"id": "t2", "title": "Answer the comment on the pricing page frame", "body": "Dami asked on Dec 1 whether the annual plan should show the monthly price. The comment is still unresolved.", "source": "Figma", "url": "https://www.figma.com/"}, {"id": "t3", "title": "Prep for the 3pm discovery call", "body": "The call with Lumen Labs has no agenda yet. Their brief in Notion lists three goals; pick the one to open with.", "source": "Google Calendar", "url": "https://calendar.google.com/"}], "updates": [{"id": "u1", "title": "Three new leads came in through the contact form", "tag": "Leads", "body": "Two ask about Webflow builds and one about a brand refresh. None has had a reply yet.", "source": "Gmail", "url": "https://mail.google.com/"}, {"id": "u2", "title": "The course outline doc was edited overnight", "tag": "Course", "body": "Lesson 3 was split into two parts and a new quiz section was added at the end.", "source": "Notion", "url": "https://www.notion.so/"}], "apps": [{"name": "Gmail", "connected": true}, {"name": "Google Calendar", "connected": true}, {"name": "Google Drive", "connected": true}, {"name": "Notion", "connected": true}, {"name": "Figma", "connected": true}, {"name": "Slack", "connected": false}, {"name": "GitHub", "connected": false}, {"name": "Unsplash", "connected": false}]}</script>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="s" viewBox="6 5.5 21.5 20.5"><path fill="currentColor" fill-rule="evenodd" d="M24.1551 6.20657C23.3894 5.88504 22.5105 5.76467 21.7128 5.83377C18.7443 6.08398 15.8156 7.65394 13.4582 9.43026C12.1289 10.4319 9.09858 13.1007 11.2026 14.788C11.954 15.3905 13.0758 15.82 14.1452 16.2295C14.7022 16.4428 15.245 16.6506 15.7137 16.8746C15.3004 17.0716 14.8778 17.2491 14.4548 17.4268C14.0464 17.5983 13.6377 17.77 13.237 17.9594C11.4458 18.8061 7.48666 20.8894 6.80628 22.8335C6.65438 23.2676 6.65982 23.7485 6.86633 24.1647C7.15022 24.7367 7.70994 25.0766 8.29889 25.2688C10.4298 25.9641 14.5317 24.8873 16.4955 23.8832C17.8992 23.1654 19.3253 22.0497 19.8275 20.4918C19.9141 20.2312 19.9607 19.9589 19.9659 19.6843C19.9662 18.7678 19.7359 18.127 19.0704 17.4617C18.8963 17.2884 18.7068 17.1314 18.5042 16.9924C18.7688 16.8897 19.0354 16.784 19.3037 16.6776C21.3282 15.875 23.4566 15.0312 25.6407 15.1067C25.7866 15.1118 25.9342 15.1374 26.0779 15.1623C26.5021 15.236 26.8913 15.3035 27.0972 14.8168C27.2238 14.5176 27.0073 14.2175 26.7277 14.1021C24.177 13.5845 21.5145 14.6209 19.065 15.5744C18.4833 15.8008 17.9135 16.0226 17.3601 16.2178C16.6609 15.7979 15.9049 15.486 15.1498 15.1745C14.2715 14.8122 13.3945 14.4504 12.6098 13.9198C12.0148 13.5174 12.0315 12.7744 12.4156 12.2478C13.7823 10.3737 16.3746 8.80651 18.4777 7.94054C19.1089 7.68679 19.7583 7.4809 20.4203 7.3247C21.3418 7.10447 22.6245 6.98627 23.4961 7.46823C23.6772 7.5684 23.7502 7.63511 23.8093 7.83013C23.8353 7.91586 23.8245 8.06738 23.8127 8.23289C23.7839 8.63765 23.7491 9.12606 24.2318 8.94036C25.5411 8.43654 25.3817 6.71676 24.1551 6.20657ZM16.8717 17.658C17.0471 17.6777 17.6098 18.2466 17.7328 18.3926C18.8114 19.6728 17.9465 21.1111 16.8678 22.0234C16.4066 22.4101 15.8962 22.734 15.3501 22.9868C13.8545 23.6905 11.0967 24.3314 9.4328 24.1913C9.2248 24.165 9.01197 24.1272 8.81132 24.0634C8.52777 23.9732 8.27635 23.8376 8.13344 23.5677C8.04653 23.4036 8.03109 23.2148 8.10259 23.0464C8.84902 21.2888 12.7503 19.4286 14.3583 18.7178C14.8679 18.4933 15.3805 18.2757 15.8959 18.065C15.9673 18.036 16.052 18.0029 16.1422 17.9675C16.3863 17.8719 16.6716 17.7601 16.8465 17.671L16.8717 17.658Z"/></symbol></defs></svg>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&(u.startsWith('https://')||u.startsWith('/_blob/'))?u:'';
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const CHECK='<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>';
+const CONNECT='https://claude.ai/settings/connectors';
+const RUN='/daily-brief:run';
+const DRAFTS='https://mail.google.com/mail/u/0/#drafts';
+const SEL=l=>`<div class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b>${l}</b></div>`;
+
+let brief=null,yesterday=null,viewing='today',done={},prefs={},db=null,mcp=null,state='loading',timer,waiting=false,saving={};
+const params=new URLSearchParams(location.hash.slice(1));
+const DEMO=location.hash.startsWith('#demo');
+const DEMO_STATE=params.get('state')||(location.hash.split('=')[1]||'');
+
+let lastHour=new Date().getHours();
+function clock(){const n=new Date();$('#d').textContent=n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'});$('#t').textContent=n.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',hour12:false})}
+clock();setInterval(()=>{clock();const h=new Date().getHours();if(h!==lastHour){lastHour=h;pickHero()}},30000);
+
+function heroHTML(b){
+  const day=b?DAYS[fmtDate(b.date).getDay()]:DAYS[new Date().getDay()];
+  const imgs=(b?.hero||[]).filter(h=>safeUrl(h.src)).map((h,i)=>`<img data-i="${i}" src="${esc(safeUrl(h.src))}" alt="${esc(h.alt||'')}">`).join('');
+  const when=b?fmtDate(b.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'today';
+  return `<div class="herowrap"><div class="hero${imgs?' has-img':''}">${imgs}<div class="spark"></div><div class="htxt">
+  <span class="chip"><i></i>Your brief · ${esc(when)}</span>
+  <h1>The ${esc(day)} <span>Brief</span></h1></div></div>${SEL('Image')}<span class="wchip" aria-hidden="true">W 100%</span></div>
+  <div class="cap"><span>${esc(b?.caption||'')}</span><small id="credit">${imgs?'':'Photo changes hourly'}</small></div>`;
+}
+function pickHero(){
+  const imgs=[...document.querySelectorAll('.hero img')];if(!imgs.length||!current())return;
+  const i=new Date().getHours()%imgs.length;imgs.forEach((im,k)=>im.classList.toggle('on',k===i));
+  const h=current().hero.filter(x=>safeUrl(x.src))[i]||{};const c=$('#credit');if(!c)return;
+  const u=safeUrl(h.creditUrl);const who=h.credit?(u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h.credit)}</a>`:esc(h.credit)):'';
+  c.innerHTML=who?`Photo by ${who} on Unsplash · changes hourly`:'Photo changes hourly';
+}
+const badge=s=>`<span class="badge" aria-hidden="true">${esc((s||'?')[0])}</span>`;
+const srcLink=(s,u)=>{const url=safeUrl(u);return url?`<a class="src" href="${esc(url)}" target="_blank" rel="noopener">${badge(s)}Open in ${esc(s)}</a>`:`<span class="src">${badge(s)}${esc(s)}</span>`};
+const current=()=>viewing==='yesterday'?yesterday:brief;
+const waitHTML=()=>waiting?`<p class="wait"><span class="spin"></span>Waiting for your brief. This page updates by itself.</p>`:'';
+
+function panel(title,body,actions){return `<section class="card panel"><h2>${title}</h2><p class="body">${body}</p><div class="row">${actions}</div>${waitHTML()}</section>`}
+
+function render(){
+  const app=$('#app');
+  if(state==='loading')return;
+  app.setAttribute('aria-busy','false');
+  if(state==='empty'){app.innerHTML=heroHTML(null)+panel('Your first brief is on its way',`Each morning Claude reads your connected apps and writes it here. To get today's now, open Claude Code and run <code>${RUN}</code>.`,`<button class="btn pri" data-copy="${RUN}">Copy run command</button><a class="btn" href="${CONNECT}" target="_blank" rel="noopener">Connect more apps</a>`);return}
+  if(state==='offline'){app.innerHTML=heroHTML(null)+panel("Can't reach your brief yet","The page couldn't load its saved data. Check your connection, then reload this page.",`<button class="btn pri" data-reload>Reload</button>`);return}
+  const b=current();
+  if(b.status==='error'&&viewing==='today'){app.innerHTML=heroHTML(b)+panel("This morning's brief didn't finish",`${esc(b.error||'Something went wrong while reading your apps.')} Run it again from Claude Code.`,`<button class="btn pri" data-copy="${RUN}">Copy run command</button>${yesterday?`<button class="btn" data-view="yesterday">Open yesterday's brief</button>`:''}`);return}
+  const stale=b.date!==today();
+  const failed=b.failedSources||[];
+  const todos=(b.todos||[]).slice(0,3),ups=b.updates||[];
+  const isEmpty=!b.push&&!todos.length&&!ups.length;
+  let h=heroHTML(b);
+  if(stale)h+=`<div class="banner warn"><span>This is the brief from ${esc(fmtDate(b.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))}. Today's hasn't run yet.</span><span class="row" style="margin:0">${viewing==='yesterday'?`<button class="btn" data-view="today">Back to today</button>`:''}<button class="btn" data-copy="${RUN}">Copy run command</button></span></div>${waitHTML()}`;
+  if(failed.length)h+=`<div class="banner"><span>${esc(failed.join(' and '))} didn't sync, so a few items may be missing. Everything else is current.</span><a class="btn" href="${CONNECT}" target="_blank" rel="noopener">Reconnect</a></div>`;
+  if(isEmpty)h+=panel('All clear this morning','No open asks, no new updates across your apps. Enjoy the clear runway.','');
+  if(b.push){const p=b.push,n=(p.drafts||[]).length,sent=done.__drafts;
+    h+=`<section class="sec first"><span class="tag">Push your work forward</span><div class="card push"><div><h3>${esc(p.title)}</h3><p class="body">${esc(p.body)}</p></div>${n?`<button class="btn pri${sent?' ok':''}" id="go"${sent?' aria-disabled="true"':''}>${sent?'Drafts saved ✓':"Let's do it →"}</button>`:''}</div></section>`}
+  if(!isEmpty)h+=`<section class="sec${b.push?'':' first'}"><span class="tag">Top to-dos</span><div class="list">${todos.length?todos.map(t=>`<article class="todo${done[t.id]?' done':''}${saving[t.id]?' saving':''}" data-id="${esc(t.id)}"><button class="ck" aria-label="${done[t.id]?'Reopen':'Mark done'}: ${esc(t.title)}" aria-pressed="${!!done[t.id]}"${saving[t.id]?' disabled':''}>${saving[t.id]?'<span class="spin"></span>':`<span>${CHECK}</span>`}</button><div><h3>${esc(t.title)}</h3><p class="body">${esc(t.body)}</p>${srcLink(t.source,t.url)}</div></article>`).join(''):`<div class="card" style="border-radius:4px"><h3>Nothing needs you today</h3><p class="body">No open asks across your apps.</p></div>`}</div></section>`;
+  if(!isEmpty)h+=`<section class="sec"><span class="tag">New updates</span><div>${ups.length?ups.map(u=>`<article class="upd"><h3>${esc(u.title)}${u.tag?`<em>${esc(u.tag)}</em>`:''}</h3><p class="body">${esc(u.body)}</p>${srcLink(u.source,u.url)}</article>`).join(''):`<p class="body">No new updates since yesterday.</p>`}</div></section>`;
+  const apps=b.apps||[],on=apps.filter(a=>a.connected).length;
+  if(!prefs.hideApps)h+=`<section class="apps" aria-label="Connected apps"><button class="x" id="hide" aria-label="Hide this panel">×</button><div class="ring">${on}<small>app${on===1?'':'s'}</small></div><div><h3>The more apps you connect, the richer your brief gets.</h3><p class="body">You've connected ${on} app${on===1?'':'s'}. Add more in Claude's connector settings and they'll show up in tomorrow's brief.</p><div class="chips">${apps.map(a=>a.connected?`<span class="app on">${esc(a.name)}</span>`:`<a class="app off" href="${CONNECT}" target="_blank" rel="noopener" aria-label="Connect ${esc(a.name)} in Claude">${esc(a.name)}</a>`).join('')}</div></div></section>`;
+  else h+=`<button class="btn showapps" id="showapps">Show apps panel</button>`;
+  app.innerHTML=h;pickHero();
+  if(b.owner)$('#who').textContent=b.owner;
+  const srcs=b.sources||[];
+  const list=srcs.length>1?srcs.slice(0,-1).map(s=>`<b>${esc(s)}</b>`).join(', ')+` and <b>${esc(srcs.at(-1))}</b>`:srcs.map(s=>`<b>${esc(s)}</b>`).join('');
+  $('#made').innerHTML=`Made for you by <b>Claude</b> from about ${esc(b.itemCount??0)} items in your ${list||'apps'}.`;
+  dockBadge();
+}
+
+/* toast + dialog */
+let tt;
+function toast(msg,act,fn,err){$('#tmsg').textContent=msg;const a=$('#tact');a.innerHTML='';if(act){const url=typeof fn==='string';const b=document.createElement(url?'a':'button');b.className='lnk';b.textContent=act;if(url){b.href=fn;b.target='_blank';b.rel='noopener';b.onclick=hideToast}else b.onclick=()=>{hideToast();fn&&fn()};a.append(b)}const t=$('#toast');t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(tt);tt=setTimeout(hideToast,6000)}
+function hideToast(){$('#toast').classList.remove('show')}
+let lastFocus;
+function dialog(title,bodyHTML,buttons){lastFocus=document.activeElement;$('#dh').textContent=title;$('#db').innerHTML=bodyHTML;const r=$('#dr');r.innerHTML='';buttons.forEach(([l,pri,fn])=>{const b=document.createElement('button');b.className='btn'+(pri?' pri':'');b.textContent=l;b.onclick=fn;r.append(b)});$('#dlg').classList.add('show');r.lastChild?.focus()}
+const close=()=>{$('#dlg').classList.remove('show');lastFocus?.focus?.()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').classList.contains('show'))close()});
+
+/* saving */
+const demoFail=k=>DEMO&&DEMO_STATE==='fail-'+k;
+async function save(path,data){if(DEMO){await new Promise(r=>setTimeout(r,500));if(demoFail('save'))throw new Error('demo');return}if(!db)throw new Error('no-db');await db.doc(path).set(data)}
+async function toggle(id){
+  if(saving[id])return;
+  const was=!!done[id];saving[id]=1;render();
+  const next={...done};if(was)delete next[id];else next[id]=Date.now();
+  try{await save('state/todos',{date:brief.date,done:next});done=next;delete saving[id];render();
+    if(!was)toast('Marked as done','Undo',()=>toggle(id));}
+  catch(e){delete saving[id];render();toast("Couldn't save that",'Retry',()=>toggle(id),true)}
+}
+async function hideApps(v){prefs.hideApps=v;render();try{await save('state/prefs',prefs);if(v)toast('Panel hidden','Undo',()=>hideApps(false))}catch(e){prefs.hideApps=!v;render();toast(v?"Couldn't hide the panel":"Couldn't bring the panel back",'Retry',()=>hideApps(v),true)}}
+
+let fails=0;
+function askDrafts(){
+  const d=brief.push.drafts;
+  dialog(`Draft ${d.length} follow-up${d.length>1?'s':''}?`,`<p>You get drafts in Gmail for ${esc(d.map(x=>x.label||x.to?.[0]).join(' and '))}. Nothing is sent until you send it.</p>`,[['Cancel',0,close],['Create drafts',1,makeDrafts]]);
+}
+async function makeDrafts(){
+  close();const btn=$('#go');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Writing drafts';
+  try{
+    if(DEMO){await new Promise(r=>setTimeout(r,1200));if(demoFail('drafts'))throw new Error('demo')}
+    else{if(!mcp)throw new Error('no-mcp');
+      for(const x of brief.push.drafts){const input={to:x.to,subject:x.subject,body:x.body};if(x.replyToMessageId)input.replyToMessageId=x.replyToMessageId;await mcp.callTool('Gmail','create_draft',input)}}
+    done.__drafts=Date.now();await save('state/todos',{date:brief.date,done}).catch(()=>{});render();
+    const n=brief.push.drafts.length;
+    toast(`${n} draft${n>1?'s':''} saved in Gmail`,'Review',DRAFTS);
+  }catch(e){fails++;btn.disabled=false;btn.textContent="Let's do it →";
+    if(fails>=2||e.message==='no-mcp')copyDrafts();else toast("Couldn't create the drafts. Nothing was saved or sent.",'Retry',makeDrafts,true)}
+}
+function copyDrafts(){
+  const d=brief.push.drafts;
+  dialog('Copy the drafts instead',`<p>Gmail didn't take the drafts, so here's the text to paste yourself.</p>${d.map(x=>`<div class="draft"><b>To:</b> ${esc((x.to||[]).join(', '))}\n<b>Subject:</b> ${esc(x.subject)}\n\n${esc(x.body)}</div>`).join('')}`,[['Close',0,close],['Copy the drafts',1,async()=>{try{await navigator.clipboard.writeText(d.map(x=>`To: ${(x.to||[]).join(', ')}\nSubject: ${x.subject}\n\n${x.body}`).join('\n\n---\n\n'));close();toast('Drafts copied')}catch(e){toast('Select the text to copy it',null,null,true)}}]]);
+}
+
+document.addEventListener('click',async e=>{
+  const ck=e.target.closest('.ck');if(ck)return toggle(ck.closest('.todo').dataset.id);
+  if(e.target.closest('#hide'))return hideApps(true);
+  if(e.target.closest('#showapps'))return hideApps(false);
+  const go=e.target.closest('#go');if(go){if(done.__drafts)return toast('Your drafts are already in Gmail','Review',DRAFTS);return askDrafts()}
+  if(e.target.closest('[data-reload]'))return location.reload();
+  const v=e.target.closest('[data-view]');if(v){viewing=v.dataset.view;render();scrollTo({top:0,behavior:'smooth'});return}
+  const c=e.target.closest('[data-copy]');if(c){
+    try{await navigator.clipboard.writeText(c.dataset.copy);toast('Copied. Paste it into Claude Code','OK')}catch(_){toast(`Type ${RUN} in Claude Code`,'OK')}
+    waiting=true;render();return}
+  if(e.target.id==='dlg')close();
+});
+
+/* load */
+/* standalone app */
+let desk=null;
+async function setupDesktop(){
+  if(typeof claude==='undefined')return;
+  desk=await claude.use('desktop').catch(()=>null);
+  if(!desk)return;
+  if(desk.window){
+    document.documentElement.classList.add('inapp');
+    desk.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:40,backgroundColor:'#08080a',width:1180,height:860,minWidth:380,minHeight:600}).catch(()=>{});
+    const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(img,0,0,256,256);desk.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})};img.src='brand/favicon.svg';
+    notifyButton();dockBadge();return;
+  }
+  const st=await desk.install?.state().catch(()=>'unavailable');
+  const b=$('#getapp');
+  if(st==='available'){b.textContent='Install as app';b.hidden=false;b.onclick=async()=>{const r=await desk.install.request().catch(()=>'failed');if(r==='installed'){b.textContent='Open the app';b.onclick=()=>desk.install.open?.()}else if(r==='failed')toast("Couldn't install the app",'Retry',()=>b.click(),true)}}
+  else if(st==='installed'&&desk.install.open){b.textContent='Open the app';b.hidden=false;b.onclick=()=>desk.install.open()}
+}
+async function notifyButton(){
+  const st=await desk.permissions.state('notifications').catch(()=>'unavailable');
+  const b=$('#getapp');
+  if(st==='prompt'){b.textContent='Notify me when my brief is ready';b.hidden=false;b.onclick=async()=>{const r=await desk.permissions.request(['notifications']).catch(()=>({}));b.hidden=true;if(r.notifications==='granted')toast("You'll get a notification each morning")}}
+  else if(st==='denied'){b.textContent='Turn on notifications';b.hidden=false;b.onclick=()=>desk.permissions.manage().then(notifyButton).catch(()=>{})}
+  else b.hidden=true;
+}
+function dockBadge(){if(!desk?.app||!brief)return;const open=(brief.todos||[]).slice(0,3).filter(t=>!done[t.id]).length;desk.app.dock.setBadge(open?String(open):'').catch(()=>{})}
+async function notifyReady(b){
+  if(!desk?.notification)return;
+  const st=await desk.permissions.state('notifications').catch(()=>'');
+  if(st!=='granted')return;
+  const day=DAYS[fmtDate(b.date).getDay()],top=(b.todos||[])[0];
+  desk.notification.show({body:`Your ${day} Brief is ready.${top?' First up: '+top.title:''}`.slice(0,300)}).catch(()=>{});
+}
+
+function show(b){
+  const fresh=b&&b.status!=='error'&&brief&&brief.date!==b.date;
+  const wasWaiting=waiting&&b&&b.status!=='error'&&b.date===today();
+  brief=b;if(wasWaiting){waiting=false;viewing='today'}
+  state=b?'ready':'empty';render();
+  if(wasWaiting)toast('✓ Brief ready');
+  if(fresh)notifyReady(b);
+  dockBadge();
+}
+async function boot(){
+  if(DEMO){
+    $('.demo').hidden=false;
+    let s=null;try{s=JSON.parse($('#sample').textContent)}catch(e){}
+    const st=DEMO_STATE;
+    if(st==='loading')return;
+    if(st==='empty')return show(null);
+    if(st==='offline'){state='offline';return render()}
+    if(st==='error'){yesterday={...s,date:'2026-12-02'};return show({...s,status:'error',error:"Gmail timed out after 3 tries."})}
+    if(st==='partial')return show({...s,date:today(),failedSources:['Slack']});
+    if(st==='stale')return show({...s,date:'2026-12-02'});
+    if(st==='clear')return show({...s,date:today(),push:null,todos:[],updates:[]});
+    return show({...s,date:today()});
+  }
+  timer=setTimeout(()=>{if(state==='loading'){state='offline';render()}},10000);
+  db=await claude.use('db');
+  claude.use('mcp').then(m=>{mcp=m}).catch(()=>{});
+  if(!db){clearTimeout(timer);state='offline';render();return}
+  db.doc('state/prefs').get().then(s=>{if(s.exists){prefs={...s.data()};if(brief)render()}}).catch(()=>{});
+  db.doc('briefs/yesterday').get().then(s=>{if(s.exists){yesterday=s.data();if(brief)render()}}).catch(()=>{});
+  db.doc('state/todos').onSnapshot(s=>{const d=s.exists?s.data():null;done=d&&brief&&d.date===brief.date?{...d.done}:{};if(brief)render()},()=>{});
+  db.doc('briefs/today').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;clearTimeout(timer);show(s.exists?s.data():null)},()=>{clearTimeout(timer);if(state==='loading'){state='offline';render()}});
+}
+boot();
+setupDesktop();
+}
+</script>
+</body>
+</html>

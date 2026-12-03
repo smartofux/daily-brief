@@ -1,0 +1,16 @@
+{
+  "name": "smartofux",
+  "owner": {
+    "name": "smartofux"
+  },
+  "metadata": {
+    "description": "Plugins by smartofux."
+  },
+  "plugins": [
+    {
+      "name": "daily-brief",
+      "source": "./daily-brief-plugin",
+      "description": "A morning brief page built from the apps you've already connected to Claude."
+    }
+  ]
+}
