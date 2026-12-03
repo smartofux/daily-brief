@@ -177,7 +177,7 @@ code{font:14px var(--mono);background:var(--raised);padding:2px 8px;border-radiu
 <body>
 <header class="wrap">
   <div class="nav">
-    <a class="me" href="#" aria-label="Home"><svg class="mark" viewBox="0 0 21.5 20.5" aria-hidden="true"><use href="#s"/></svg><span id="who">Ekene Joseph</span></a>
+    <a class="me" href="#" aria-label="Home"><svg class="mark" viewBox="0 0 21.5 20.5" aria-hidden="true"><use href="#s"/></svg><span id="who">Your Daily Brief</span></a>
     <div class="when"><span id="d"></span><b id="t"></b></div>
     <div class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Navbar</b></div>
   </div>
@@ -217,6 +217,9 @@ const SEL=l=>`<div class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b
 let brief=null,yesterday=null,viewing='today',done={},prefs={},db=null,mcp=null,state='loading',timer,waiting=false,saving={};
 const params=new URLSearchParams(location.hash.slice(1));
 const DEMO=location.hash.startsWith('#demo');
+let VISITOR=DEMO&&location.hash.includes('visitor');
+const REPO='https://github.com/smartofux/daily-brief';
+const INSTALL='/plugin marketplace add smartofux/daily-brief';
 const DEMO_STATE=params.get('state')||(location.hash.split('=')[1]||'');
 
 let lastHour=new Date().getHours();
@@ -259,6 +262,7 @@ function render(){
   const todos=(b.todos||[]).slice(0,3),ups=b.updates||[];
   const isEmpty=!b.push&&!todos.length&&!ups.length;
   let h=heroHTML(b);
+  if(VISITOR)h+=`<section class="card panel"><h2>Someone's morning, sorted</h2><p class="body">This Daily Brief is private to its owner. Each morning Claude reads the apps they've connected (Gmail, Calendar, Drive, Notion, Slack and more) and writes their to-dos, follow-ups and updates here. Below is a sample. Get your own in Claude Code: add the plugin, then run <code>/daily-brief:setup</code>.</p><div class="row"><button class="btn pri" data-copy="${INSTALL}">Copy install command</button><a class="btn" href="${REPO}" target="_blank" rel="noopener">See it on GitHub</a></div></section>`;
   if(stale)h+=`<div class="banner warn"><span>This is the brief from ${esc(fmtDate(b.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))}. Today's hasn't run yet.</span><span class="row" style="margin:0">${viewing==='yesterday'?`<button class="btn" data-view="today">Back to today</button>`:''}<button class="btn" data-copy="${RUN}">Copy run command</button></span></div>${waitHTML()}`;
   if(failed.length)h+=`<div class="banner"><span>${esc(failed.join(' and '))} didn't sync, so a few items may be missing. Everything else is current.</span><a class="btn" href="${CONNECT}" target="_blank" rel="noopener">Reconnect</a></div>`;
   if(isEmpty)h+=panel('All clear this morning','No open asks, no new updates across your apps. Enjoy the clear runway.','');
@@ -322,6 +326,7 @@ function copyDrafts(){
 }
 
 document.addEventListener('click',async e=>{
+  if(VISITOR&&e.target.closest('.ck,#go,#hide,#showapps'))return toast("This is a sample. Get your own brief to try it",'Install',()=>$('[data-copy]')?.click());
   const ck=e.target.closest('.ck');if(ck)return toggle(ck.closest('.todo').dataset.id);
   if(e.target.closest('#hide'))return hideApps(true);
   if(e.target.closest('#showapps'))return hideApps(false);
@@ -329,8 +334,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-reload]'))return location.reload();
   const v=e.target.closest('[data-view]');if(v){viewing=v.dataset.view;render();scrollTo({top:0,behavior:'smooth'});return}
   const c=e.target.closest('[data-copy]');if(c){
-    try{await navigator.clipboard.writeText(c.dataset.copy);toast('Copied. Paste it into Claude Code','OK')}catch(_){toast(`Type ${RUN} in Claude Code`,'OK')}
-    waiting=true;render();return}
+    try{await navigator.clipboard.writeText(c.dataset.copy);toast('Copied. Paste it into Claude Code','OK')}catch(_){toast(`Type ${c.dataset.copy} in Claude Code`,'OK')}
+    if(c.dataset.copy===RUN){waiting=true;render()}return}
   if(e.target.id==='dlg')close();
 });
 
@@ -377,7 +382,13 @@ function show(b){
   if(fresh)notifyReady(b);
   dockBadge();
 }
+function visitor(){
+  VISITOR=true;
+  let s=null;try{s=JSON.parse($('#sample').textContent)}catch(e){}
+  show(s?{...s,date:today(),owner:'Your Daily Brief'}:null);
+}
 async function boot(){
+  if(VISITOR)return visitor();
   if(DEMO){
     $('.demo').hidden=false;
     let s=null;try{s=JSON.parse($('#sample').textContent)}catch(e){}
@@ -392,6 +403,9 @@ async function boot(){
     return show({...s,date:today()});
   }
   timer=setTimeout(()=>{if(state==='loading'){state='offline';render()}},10000);
+  const who=await claude.use('user');
+  const mine=who?await who.isOwner().catch(()=>false):false;
+  if(!mine){clearTimeout(timer);return visitor()}
   db=await claude.use('db');
   claude.use('mcp').then(m=>{mcp=m}).catch(()=>{});
   if(!db){clearTimeout(timer);state='offline';render();return}
@@ -400,8 +414,7 @@ async function boot(){
   db.doc('state/todos').onSnapshot(s=>{const d=s.exists?s.data():null;done=d&&brief&&d.date===brief.date?{...d.done}:{};if(brief)render()},()=>{});
   db.doc('briefs/today').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;clearTimeout(timer);show(s.exists?s.data():null)},()=>{clearTimeout(timer);if(state==='loading'){state='offline';render()}});
 }
-boot();
-setupDesktop();
+boot().finally(()=>{if(!VISITOR)setupDesktop()});
 }
 </script>
 </body>

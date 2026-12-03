@@ -70,4 +70,4 @@ The page uses the smartofux brand: Newsreader and Inter type, electric blue, and
 
 ## Privacy
 
-Your page is private to you unless you share it. Briefs live in that page's database. Claude never sends, deletes or changes anything in your apps. The only thing the page can do there is create Gmail drafts after you confirm.
+Your page is private to you unless you share it, and even then only you can read your brief: anyone else who opens the link sees a sample and how to get their own. Briefs live in that page's database. Claude never sends, deletes or changes anything in your apps. The only thing the page can do there is create Gmail drafts after you confirm.

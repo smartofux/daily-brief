@@ -1,6 +1,6 @@
 {
   "name": "daily-brief",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A morning brief page built from the apps you've already connected to Claude (Gmail, Calendar, Drive, Notion, Figma, Slack and more). Claude writes it each morning; the page is only a view.",
   "author": { "name": "smartofux" },
   "keywords": ["brief", "morning", "productivity", "gmail", "calendar", "artifact"]

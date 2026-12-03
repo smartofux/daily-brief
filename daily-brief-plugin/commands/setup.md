@@ -21,8 +21,8 @@ Set up the Daily Brief for this user. Do each step in order and tell them briefl
    ```json
    {
      "db": { "rules": [
-       { "path": "briefs", "read": "view", "write": "owner" },
-       { "path": "state",  "read": "view", "write": "owner" }
+       { "path": "briefs", "read": "owner", "write": "owner" },
+       { "path": "state",  "read": "owner", "write": "owner" }
      ] },
      "user": {},
      "assets": {},
@@ -31,7 +31,7 @@ Set up the Daily Brief for this user. Do each step in order and tell them briefl
    }
    ```
 
-   The page uses `mcp` only to create Gmail drafts after the user confirms, never to send. `desktop` lets them install the page as its own app from the **Install as app** button in its footer, with the blue S icon, a Dock count of open to-dos and, if they allow it, a notification when the brief is ready.
+   Reading is owner-only, so if they share the page by link, visitors see a sample and an install card, never their brief. The page uses `mcp` only to create Gmail drafts after the user confirms, never to send. `desktop` lets them install the page as its own app from the **Install as app** button in its footer, with the blue S icon, a Dock count of open to-dos and, if they allow it, a notification when the brief is ready.
 
 4. **Save settings** to `~/.claude/daily-brief/config.json`: `slug`, `url`, `owner`, `signoff`, `heroQuery`, `heroCount` (6), `time` ("07:00"), `days` ("every day", "weekdays", "weekends" or a list like ["mon","wed","fri"]).
 
